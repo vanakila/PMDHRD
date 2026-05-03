@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Karyawan – HRD POMOSDA</title>
+  <meta name="description" content="Portal karyawan untuk melihat profil dan informasi kepegawaian Yayasan Lil-Muqorrobien." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" style="background:linear-gradient(135deg,var(--secondary),#059669);"><i class="fa-solid fa-mosque"></i></div>
+        <div class="brand-text">
+          <strong>Portal Karyawan</strong>
+          <small>HRD POMOSDA</small>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <span class="nav-label">MENU</span>
+        <a href="#" class="nav-link active"><i class="fa-solid fa-id-badge"></i> Profil Saya</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showToast('Fitur Absensi belum tersedia.','info');"><i class="fa-solid fa-clipboard-check"></i> Absensi</a>
+        <a href="#" class="nav-link" onclick="event.preventDefault();showToast('Fitur Slip Gaji belum tersedia.','info');"><i class="fa-solid fa-file-invoice-dollar"></i> Slip Gaji</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user-info">
+          <div class="user-avatar" style="background:linear-gradient(135deg,var(--secondary),#059669);"><i class="fa-solid fa-user"></i></div>
+          <div>
+            <p id="sidebarEmpName" class="sidebar-uname">Karyawan</p>
+            <small class="sidebar-urole">Staff</small>
+          </div>
+        </div>
+        <button onclick="doLogout()" class="btn-logout" title="Keluar">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div>
+            <h1 class="page-title">Informasi Kepegawaian</h1>
+            <p class="page-subtitle">Yayasan Lil-Muqorrobien</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-user glass-mini">
+            <div class="user-avatar sm" style="background:linear-gradient(135deg,var(--secondary),#059669);"><i class="fa-solid fa-user"></i></div>
+            <span id="topbarEmpName">Karyawan</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Profile Content -->
+      <div id="profileContent" style="display:none;max-width:900px;margin:0 auto;" class="animate-in">
+        
+        <!-- ID Card Hero -->
+        <div class="id-card" style="margin-bottom:2rem;">
+          <div class="id-card-inner">
+            <div class="id-card-avatar">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div class="id-card-info">
+              <span class="id-card-badge">KARTU IDENTITAS DIGITAL</span>
+              <h2 id="dispNama" class="id-card-name">–</h2>
+              <p class="id-card-meta">
+                <span id="dispNik" style="font-family:monospace;">–</span>
+                &bull; <span id="dispFungsi">–</span>
+                &bull; <span id="dispUptHero">–</span>
+              </p>
+              <div style="display:flex;gap:0.75rem;margin-top:0.75rem;flex-wrap:wrap;">
+                <span class="badge" id="dispStatusBadge">–</span>
+                <span class="badge badge-info" id="dispJpBadge">–</span>
+              </div>
+            </div>
+            <div class="id-card-qr"><i class="fa-solid fa-qrcode"></i></div>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <!-- Data Pribadi -->
+          <div class="glass-panel card-padded" style="grid-column:1/-1;">
+            <h3 class="section-title"><i class="fa-solid fa-user-pen" style="color:var(--secondary);"></i> 1. Data Pribadi</h3>
+            <div class="info-grid">
+              <div class="info-item"><label>Tempat, Tanggal Lahir</label><p id="disp_ttl">–</p></div>
+              <div class="info-item"><label>Jenis Kelamin</label><p id="disp_jk">–</p></div>
+              <div class="info-item"><label>Status Perkawinan</label><p id="disp_statusKawin">–</p></div>
+              <div class="info-item"><label>Jumlah Anak</label><p id="disp_anak">–</p></div>
+              <div class="info-item"><label>Nomor HP</label><p id="disp_hp">–</p></div>
+              <div class="info-item"><label>Alamat Email Pribadi</label><p id="disp_email">–</p></div>
+              <div class="info-item full"><label>Alamat Sesuai KTP</label><p id="disp_alamat">–</p></div>
+              <div class="info-item"><label>Nomor NPWP</label><p id="disp_npwp" style="font-family:monospace;">–</p></div>
+              <div class="info-item"><label>Nomor BPJS / KIS</label><p id="disp_bpjs" style="font-family:monospace;">–</p></div>
+              <div class="info-item"><label>Status Kejamaahan</label><p id="disp_jamaah">–</p></div>
+            </div>
+          </div>
+
+          <!-- Informasi Pekerjaan -->
+          <div class="glass-panel card-padded">
+            <h3 class="section-title"><i class="fa-solid fa-briefcase" style="color:var(--warning);"></i> 2. Informasi Pekerjaan</h3>
+            <div style="display:flex;flex-direction:column;gap:1.25rem;">
+              <div class="info-item"><label>Tanggal Mulai Bekerja</label><p id="disp_mulai">–</p></div>
+              <div class="info-item"><label>UPT</label><p id="disp_upt">–</p></div>
+              <div class="info-item"><label>Fungsi / Jabatan</label><p id="disp_fungsiJob">–</p></div>
+              <div class="info-item"><label>Status Karyawan</label><p id="disp_statusKerja">–</p></div>
+              <div class="info-item"><label>Total JP / Minggu</label><p id="disp_jp">–</p></div>
+              <div class="info-item"><label>Rincian Tugas</label><p id="disp_tugas" style="line-height:1.6;">–</p></div>
+            </div>
+          </div>
+
+          <!-- Kinerja & Kompetensi -->
+          <div class="glass-panel card-padded">
+            <h3 class="section-title"><i class="fa-solid fa-graduation-cap" style="color:var(--primary-light);"></i> 3. Kinerja &amp; Kompetensi</h3>
+            <div style="display:flex;flex-direction:column;gap:1.25rem;">
+              <div class="info-item"><label>Pendidikan Terakhir</label><p id="disp_pendidikan">–</p></div>
+              <div class="info-item"><label>Nama Sekolah / Perguruan Tinggi</label><p id="disp_sekolah">–</p></div>
+              <div class="info-item"><label>Riwayat Pelatihan / Sertifikasi</label><p id="disp_pelatihan" style="line-height:1.6;">–</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorMsg" style="display:none;text-align:center;padding:5rem 2rem;">
+        <div style="font-size:4rem;color:var(--warning);margin-bottom:1.5rem;filter:drop-shadow(0 0 12px rgba(245,158,11,0.4));">
+          <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <h2 style="font-size:1.5rem;margin-bottom:0.5rem;">Data Tidak Ditemukan</h2>
+        <p class="text-muted">Akun Anda belum terhubung dengan data karyawan. Silakan hubungi Admin HRD.</p>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

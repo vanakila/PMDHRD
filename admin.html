@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – Sistem HRD POMOSDA</title>
+  <meta name="description" content="Dashboard admin untuk manajemen data karyawan Yayasan Lil-Muqorrobien." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .section-page { display: none; }
+    .section-page.active { display: block; animation: fadeInUp 0.4s ease forwards; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-mosque"></i></div>
+        <div class="brand-text">
+          <strong>HRD POMOSDA</strong>
+          <small>Yayasan Lil-Muqorrobien</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-label">MENU UTAMA</span>
+        <a href="#" class="nav-link active" data-section="dashboard" id="nav-dashboard">
+          <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+        <a href="#" class="nav-link" data-section="karyawan" id="nav-karyawan">
+          <i class="fa-solid fa-users"></i> Data Karyawan
+        </a>
+
+        <span class="nav-label" style="margin-top:1.5rem;">ADMINISTRASI</span>
+        <a href="#" class="nav-link" data-section="user-mgmt" id="nav-user-mgmt">
+          <i class="fa-solid fa-user-gear"></i> Manajemen User
+        </a>
+        <a href="#" class="nav-link" data-section="pengaturan" id="nav-pengaturan">
+          <i class="fa-solid fa-gear"></i> Pengaturan
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-info">
+          <div class="user-avatar"><i class="fa-solid fa-user-shield"></i></div>
+          <div>
+            <p id="sidebarAdminName" class="sidebar-uname">Admin</p>
+            <small class="sidebar-urole">Administrator</small>
+          </div>
+        </div>
+        <button onclick="doLogout()" class="btn-logout" title="Keluar">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="main-content">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn-icon" id="toggleSidebar" onclick="document.getElementById('sidebar').classList.toggle('collapsed')">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Ringkasan data SDM Yayasan</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-user glass-mini">
+            <div class="user-avatar sm"><i class="fa-solid fa-user-tie"></i></div>
+            <span id="topbarAdminName">Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== SECTION: DASHBOARD ===== -->
+      <section id="section-dashboard" class="section-page active">
+        
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+          <div class="stat-card glass-panel">
+            <div class="stat-icon" style="background:rgba(99,102,241,0.12);color:#818cf8;">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-body">
+              <h3 id="statTotal">0</h3>
+              <p>Total Karyawan</p>
+            </div>
+            <div class="stat-chip">Aktif</div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon" style="background:rgba(16,185,129,0.12);color:#34d399;">
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div class="stat-body">
+              <h3 id="statTetap">0</h3>
+              <p>Pegawai Tetap</p>
+            </div>
+            <div class="stat-chip" style="background:rgba(16,185,129,0.15);color:#34d399;">PTY / GTY</div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon" style="background:rgba(245,158,11,0.12);color:#fbbf24;">
+              <i class="fa-solid fa-user-clock"></i>
+            </div>
+            <div class="stat-body">
+              <h3 id="statTidakTetap">0</h3>
+              <p>Pegawai Tidak Tetap</p>
+            </div>
+            <div class="stat-chip" style="background:rgba(245,158,11,0.15);color:#fbbf24;">PTT / GTT</div>
+          </div>
+          <div class="stat-card glass-panel">
+            <div class="stat-icon" style="background:rgba(56,189,248,0.12);color:#38bdf8;">
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <div class="stat-body">
+              <h3 id="statUPT">0</h3>
+              <p>Unit / UPT</p>
+            </div>
+            <div class="stat-chip" style="background:rgba(56,189,248,0.15);color:#38bdf8;">Terdaftar</div>
+          </div>
+        </div>
+
+        <!-- Dashboard Main Grid -->
+        <div class="dashboard-grid">
+          <!-- Recent Employees -->
+          <div class="glass-panel card-padded">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-clock-rotate-left" style="color:var(--primary-light);"></i> Karyawan Terbaru</h2>
+              <button class="btn btn-sm btn-outline" data-section="karyawan">Lihat Semua</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="dashRecentTable">
+                <thead><tr><th>Nama</th><th>UPT</th><th>Status</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right column -->
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <!-- Quick Actions -->
+            <div class="glass-panel card-padded">
+              <h2 class="section-title"><i class="fa-solid fa-bolt" style="color:var(--warning);"></i> Aksi Cepat</h2>
+              <div class="quick-actions">
+                <button class="action-tile" onclick="openEmpModal()">
+                  <i class="fa-solid fa-user-plus"></i>
+                  <span>Tambah Karyawan</span>
+                </button>
+                <button class="action-tile" onclick="switchSection('user-mgmt')">
+                  <i class="fa-solid fa-user-gear"></i>
+                  <span>Kelola User</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- UPT Distribution -->
+            <div class="glass-panel card-padded" style="flex:1;">
+              <h2 class="section-title"><i class="fa-solid fa-chart-bar" style="color:var(--secondary);"></i> Distribusi UPT</h2>
+              <div id="uptDistribution">
+                <p class="empty-text">Belum ada data.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SECTION: DATA KARYAWAN ===== -->
+      <section id="section-karyawan" class="section-page">
+        <div class="glass-panel card-padded">
+          <div class="card-header">
+            <div>
+              <h2>Direktori Karyawan</h2>
+              <p class="text-muted" style="margin-top:0.25rem;">Kelola seluruh data karyawan Yayasan Lil-Muqorrobien</p>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:center;">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchKaryawan" placeholder="Cari nama / NIK / UPT..." class="form-control sm" oninput="loadEmployeeTable()" />
+              </div>
+              <select id="filterStatus" class="form-control sm" onchange="loadEmployeeTable()" style="width:160px;">
+                <option value="">Semua Status</option>
+                <option value="PTY">PTY</option>
+                <option value="PTT">PTT</option>
+                <option value="GTY">GTY</option>
+                <option value="GTT">GTT</option>
+              </select>
+              <button class="btn btn-primary" onclick="openEmpModal()">
+                <i class="fa-solid fa-plus"></i> Tambah
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="employeeTable">
+              <thead>
+                <tr>
+                  <th>NIK</th>
+                  <th>Nama Lengkap</th>
+                  <th>UPT</th>
+                  <th>Fungsi</th>
+                  <th>Status</th>
+                  <th>JP/Mgg</th>
+                  <th style="text-align:center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SECTION: MANAJEMEN USER ===== -->
+      <section id="section-user-mgmt" class="section-page">
+        <div class="glass-panel card-padded">
+          <div class="card-header">
+            <div>
+              <h2><i class="fa-solid fa-user-gear" style="color:var(--primary-light);"></i> Manajemen Akun User</h2>
+              <p class="text-muted" style="margin-top:0.25rem;">Buat dan kelola akun login untuk admin dan karyawan</p>
+            </div>
+            <button class="btn btn-primary" onclick="openUserModal()">
+              <i class="fa-solid fa-user-plus"></i> Tambah User
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="userTable">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Nama Tampil</th>
+                  <th>Peran</th>
+                  <th>NIK Terhubung</th>
+                  <th>Status</th>
+                  <th style="text-align:center;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SECTION: PENGATURAN ===== -->
+      <section id="section-pengaturan" class="section-page">
+        <div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:1.5rem;">
+          
+          <div class="glass-panel card-padded">
+            <h2 class="section-title"><i class="fa-solid fa-user-shield" style="color:var(--primary-light);"></i> Keamanan Akun Admin</h2>
+            <form id="formGantiPassword" onsubmit="gantiPassword(event)">
+              <div class="form-group">
+                <label>Password Lama</label>
+                <div class="input-with-toggle">
+                  <input type="password" id="oldPassword" class="form-control" placeholder="Password saat ini" required />
+                  <button type="button" class="toggle-password" onclick="togglePassword('oldPassword',this)" tabindex="-1"><i class="fa-solid fa-eye"></i></button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Password Baru</label>
+                <div class="input-with-toggle">
+                  <input type="password" id="newPassword" class="form-control" placeholder="Min. 6 karakter" required minlength="6" />
+                  <button type="button" class="toggle-password" onclick="togglePassword('newPassword',this)" tabindex="-1"><i class="fa-solid fa-eye"></i></button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Konfirmasi Password Baru</label>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Ulangi password baru" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Password
+              </button>
+            </form>
+          </div>
+
+          <div class="glass-panel card-padded" style="border-color:rgba(244,63,94,0.2);">
+            <h2 class="section-title" style="color:#fb7185;"><i class="fa-solid fa-triangle-exclamation"></i> Zona Berbahaya</h2>
+            <p class="text-muted" style="margin-bottom:1.5rem;line-height:1.6;">
+              Tindakan ini akan menghapus <strong>seluruh data karyawan</strong> dari sistem dan tidak dapat dipulihkan.
+            </p>
+            <button class="btn btn-danger" style="width:100%;" onclick="resetAllData()">
+              <i class="fa-solid fa-trash-can"></i> Reset Semua Data Karyawan
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========== MODAL: FORM KARYAWAN ========== -->
+  <div class="modal-overlay" id="empModal">
+    <div class="modal-box glass-panel">
+      <div class="modal-header">
+        <h2 id="empModalTitle">Tambah Data Karyawan</h2>
+        <button class="btn-icon" onclick="closeEmpModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="empForm" onsubmit="saveEmployee(event)" class="modal-body" autocomplete="off">
+        <input type="hidden" id="empId" />
+
+        <!-- SECTION 1: DATA PRIBADI -->
+        <div class="form-section">
+          <div class="form-section-header">
+            <span class="section-num">1</span>
+            <h3>Data Pribadi Karyawan</h3>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>NIK <span class="req">*</span></label>
+              <input type="text" id="f_nik" class="form-control" placeholder="Nomor Induk Karyawan" required />
+            </div>
+            <div class="form-group">
+              <label>Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="f_namaLengkap" class="form-control" placeholder="Nama sesuai KTP" required />
+            </div>
+            <div class="form-group">
+              <label>Tempat Lahir <span class="req">*</span></label>
+              <input type="text" id="f_tempatLahir" class="form-control" placeholder="Kota tempat lahir" required />
+            </div>
+            <div class="form-group">
+              <label>Tanggal Lahir <span class="req">*</span></label>
+              <input type="date" id="f_tanggalLahir" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Jenis Kelamin <span class="req">*</span></label>
+              <select id="f_jenisKelamin" class="form-control" required>
+                <option value="">-- Pilih --</option>
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nomor HP</label>
+              <input type="tel" id="f_noHp" class="form-control" placeholder="08xxxxxxxxxx" />
+            </div>
+            <div class="form-group full">
+              <label>Alamat Sesuai KTP</label>
+              <textarea id="f_alamat" class="form-control" rows="2" placeholder="Alamat lengkap sesuai KTP"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Alamat Email Pribadi</label>
+              <input type="email" id="f_email" class="form-control" placeholder="email@contoh.com" />
+            </div>
+            <div class="form-group">
+              <label>Status Perkawinan</label>
+              <select id="f_statusPerkawinan" class="form-control">
+                <option value="Belum Menikah">Belum Menikah</option>
+                <option value="Menikah">Menikah</option>
+                <option value="Cerai Hidup">Cerai Hidup</option>
+                <option value="Cerai Mati">Cerai Mati</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Jumlah Anak</label>
+              <input type="number" id="f_jumlahAnak" class="form-control" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Nomor NPWP</label>
+              <input type="text" id="f_npwp" class="form-control" placeholder="xx.xxx.xxx.x-xxx.xxx" />
+            </div>
+            <div class="form-group">
+              <label>Nomor BPJS / KIS</label>
+              <input type="text" id="f_bpjs" class="form-control" placeholder="Nomor BPJS Kesehatan" />
+            </div>
+            <div class="form-group full">
+              <label>Status Kejamaahan</label>
+              <input type="text" id="f_statusKejamaahan" class="form-control" placeholder="Contoh: Aktif, Non-aktif, dll." />
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: INFORMASI PEKERJAAN -->
+        <div class="form-section">
+          <div class="form-section-header">
+            <span class="section-num">2</span>
+            <h3>Informasi Pekerjaan (Administratif)</h3>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Tanggal Mulai Bekerja <span class="req">*</span></label>
+              <input type="date" id="f_tanggalMulai" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>UPT (Unit Pelaksana Teknis) <span class="req">*</span></label>
+              <input type="text" id="f_upt" class="form-control" placeholder="Contoh: SD IT, SMP IT, SMK IT" required />
+            </div>
+            <div class="form-group">
+              <label>Fungsi / Jabatan <span class="req">*</span></label>
+              <input type="text" id="f_fungsi" class="form-control" placeholder="Contoh: Guru Kelas, Tenaga TU" required />
+            </div>
+            <div class="form-group">
+              <label>Status Karyawan <span class="req">*</span></label>
+              <select id="f_statusKaryawan" class="form-control" required>
+                <option value="">-- Pilih Status --</option>
+                <option value="PTT">PTT – Pegawai Tidak Tetap</option>
+                <option value="PTY">PTY – Pegawai Tetap Yayasan</option>
+                <option value="GTT">GTT – Guru Tidak Tetap</option>
+                <option value="GTY">GTY – Guru Tetap Yayasan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Total JP / Minggu</label>
+              <input type="number" id="f_totalJp" class="form-control" min="0" placeholder="Jam pelajaran per minggu" />
+            </div>
+            <div class="form-group full">
+              <label>Rincian Tugas</label>
+              <textarea id="f_rincianTugas" class="form-control" rows="3" placeholder="Uraikan tugas pokok dan fungsi karyawan..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: DATA KINERJA & KOMPETENSI -->
+        <div class="form-section">
+          <div class="form-section-header">
+            <span class="section-num">3</span>
+            <h3>Data Kinerja &amp; Kompetensi</h3>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Pendidikan Terakhir</label>
+              <select id="f_pendidikan" class="form-control">
+                <option value="">-- Pilih --</option>
+                <option value="SD">SD / Sederajat</option>
+                <option value="SMP">SMP / Sederajat</option>
+                <option value="SMA/SMK">SMA / SMK / Sederajat</option>
+                <option value="D1">D1</option>
+                <option value="D2">D2</option>
+                <option value="D3">D3</option>
+                <option value="D4/S1">D4 / S1</option>
+                <option value="S2">S2 (Magister)</option>
+                <option value="S3">S3 (Doktor)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nama Sekolah / Perguruan Tinggi</label>
+              <input type="text" id="f_namaSekolah" class="form-control" placeholder="Nama institusi pendidikan terakhir" />
+            </div>
+            <div class="form-group full">
+              <label>Riwayat Pelatihan / Sertifikasi</label>
+              <textarea id="f_riwayatPelatihan" class="form-control" rows="3" placeholder="Contoh: Sertifikasi Guru 2018, Pelatihan Kurikulum Merdeka 2022..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeEmpModal()">Batal</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Data Karyawan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: DETAIL KARYAWAN (VIEW) ========== -->
+  <div class="modal-overlay" id="viewModal">
+    <div class="modal-box glass-panel" style="max-width:720px;">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-id-card" style="color:var(--primary-light);"></i> Detail Karyawan</h2>
+        <button class="btn-icon" onclick="closeViewModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="viewModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL: FORM USER ========== -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal-box glass-panel" style="max-width:500px;">
+      <div class="modal-header">
+        <h2 id="userModalTitle">Tambah Akun User</h2>
+        <button class="btn-icon" onclick="closeUserModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="userForm" onsubmit="saveUser(event)" class="modal-body" autocomplete="off">
+        <input type="hidden" id="u_id" />
+        <div class="form-group">
+          <label>Username <span class="req">*</span></label>
+          <input type="text" id="u_username" class="form-control" placeholder="Username untuk login" required />
+        </div>
+        <div class="form-group">
+          <label>Nama Tampil <span class="req">*</span></label>
+          <input type="text" id="u_displayName" class="form-control" placeholder="Nama yang ditampilkan" required />
+        </div>
+        <div class="form-group">
+          <label>Peran / Role <span class="req">*</span></label>
+          <select id="u_role" class="form-control" required onchange="toggleNikField(this.value)">
+            <option value="">-- Pilih Peran --</option>
+            <option value="admin">Admin HRD</option>
+            <option value="karyawan">Karyawan</option>
+          </select>
+        </div>
+        <div class="form-group" id="nikFieldWrapper" style="display:none;">
+          <label>NIK Karyawan Terhubung</label>
+          <select id="u_linkedNik" class="form-control">
+            <option value="">-- Pilih Karyawan --</option>
+          </select>
+          <small class="text-muted" style="margin-top:0.35rem;display:block;">
+            Hubungkan akun ke data karyawan agar bisa melihat profil.
+          </small>
+        </div>
+        <div class="form-group">
+          <label>Password <span class="req">*</span></label>
+          <div class="input-with-toggle">
+            <input type="password" id="u_password" class="form-control" placeholder="Min. 6 karakter" required minlength="6" />
+            <button type="button" class="toggle-password" onclick="togglePassword('u_password',this)" tabindex="-1"><i class="fa-solid fa-eye"></i></button>
+          </div>
+          <small class="text-muted" style="margin-top:0.35rem;display:block;" id="passHint">Kosongkan untuk mempertahankan password lama (saat edit).</small>
+        </div>
+        <div class="form-group">
+          <label>Status Akun</label>
+          <select id="u_active" class="form-control">
+            <option value="aktif">Aktif</option>
+            <option value="nonaktif">Non-aktif</option>
+          </select>
+        </div>
+        <div class="modal-footer" style="padding:0;border:none;margin-top:1rem;">
+          <button type="button" class="btn btn-outline" onclick="closeUserModal()">Batal</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
